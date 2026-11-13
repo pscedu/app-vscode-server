@@ -51,8 +51,9 @@ APP_SOCK="$OSP_APP_SOCK_DIR/app.sock"
 # server is up and needs no login.
 export OSP_APP_HEALTH_PATH="${OSP_APP_HEALTH_PATH:-healthz}"
 
-# code-server's own state lives in the session directory: settings, the
-# extension host's sockets and IPC, logs. It is a fresh 0700 directory under
+# code-server's own state lives in the session directory: its config file,
+# settings, the extension host's sockets and IPC, logs. (Its defaults are under
+# $HOME/.config, which a job may make read-only or unset.) It is a fresh 0700 directory under
 # the private /tmp, so it is private to this session and not on the shared
 # storage $TMPDIR points at. Small things only: /tmp is a ~64 MB tmpfs under
 # the run profile. code-server has no read-only second extensions directory, and
@@ -95,6 +96,7 @@ osp_spawn leader code-server MainThread -- env -u OSP_APP_TOKEN \
     --auth none \
     --disable-telemetry \
     --disable-update-check \
+    --config "$CS_BASE/config.yaml" \
     --user-data-dir "$CS_BASE/user-data" \
     --extensions-dir "$CS_BASE/extensions" \
     "$@" \

@@ -114,4 +114,11 @@ RUN mkdir -p /data && chmod 1777 /data
 
 WORKDIR /data
 
+# Run as non-root by default. As root, nginx's workers drop to an unprivileged
+# user and cannot connect to code-server's 0600 Unix socket (EACCES), so the
+# gate's /healthz stays 503 and the launcher never leaves "Connecting to app
+# session". A non-root uid keeps nginx's workers on the same uid as the socket
+# owner. Any `--user` / Apptainer uid still overrides this.
+USER 1000:0
+
 ENTRYPOINT ["/app/entrypoint.sh"]
